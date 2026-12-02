@@ -789,6 +789,181 @@ async deleteWhitelistSuppressions(domain: string, ids: number[]): Promise<{
 - `domain: string` - Domain name
 - `ids: number[]` - Array of suppression IDs to delete
 
+## ApiKeysApi
+
+API class for managing the API key configured for a domain. The secret is only
+ever returned by `createApiKey`.
+
+### Constructor
+
+```typescript
+new ApiKeysApi(client: SmtpClient)
+```
+
+### Methods
+
+#### getApiKey
+
+Gets the API key status of a domain. The secret is never returned; only the
+prefix is exposed so an existing key can be identified.
+
+```typescript
+async getApiKey(domain: string): Promise<{
+  success: boolean;
+  data: DomainApiKey;
+}>
+```
+
+**Parameters:**
+- `domain: string` - Domain name
+
+#### createApiKey
+
+Generates a new API key for a domain and returns the secret **once**.
+
+```typescript
+async createApiKey(domain: string, options?: {
+  scopes?: string[] | null;
+}): Promise<ApiKeyCreateResult>
+```
+
+**Parameters:**
+- `domain: string` - Domain name
+- `options.scopes?: string[] | null` - Permission scopes (e.g. `['logs:read']`). Omit or `null` for the legacy unrestricted key.
+
+**Returns:** `{ success, message?, api_key, api_secret, api_scopes }`
+
+#### updateApiKeyScopes
+
+Replaces the permission scopes of a domain API key.
+
+```typescript
+async updateApiKeyScopes(domain: string, options?: {
+  scopes?: string[] | null;
+}): Promise<ApiKeyScopesResult>
+```
+
+**Parameters:**
+- `domain: string` - Domain name
+- `options.scopes?: string[] | null` - `null` restores unrestricted access; an empty array denies every scoped endpoint while the key stays valid for authentication.
+
+#### revokeApiKey
+
+Revokes the API key of a domain.
+
+```typescript
+async revokeApiKey(domain: string): Promise<{
+  success: boolean;
+  message?: string;
+}>
+```
+
+**Parameters:**
+- `domain: string` - Domain name
+
+## UserApi
+
+API class for user quota and API token management.
+
+### Constructor
+
+```typescript
+new UserApi(client: SmtpClient)
+```
+
+### Methods
+
+#### getQuota
+
+Gets quota information for the authenticated user.
+
+```typescript
+async getQuota(): Promise<{
+  success: boolean;
+  data: Quota;
+}>
+```
+
+#### listApiTokens
+
+Lists the additional API tokens of the authenticated user. Secrets are never
+included.
+
+```typescript
+async listApiTokens(): Promise<{
+  success: boolean;
+  data: UserApiToken[];
+}>
+```
+
+#### createApiToken
+
+Creates a new API token and returns the raw secret **once**, in `token`.
+
+```typescript
+async createApiToken(options: {
+  name: string;
+  scopes?: string[] | null;
+  domains?: string[] | null;
+  expires_at?: string | null;
+}): Promise<UserTokenCreateResult<UserApiToken>>
+```
+
+**Parameters:**
+- `options.name: string` - Token name (max 100 characters)
+- `options.scopes?: string[] | null` - Permission scopes. Omit for an unrestricted token.
+- `options.domains?: string[] | null` - Domain allowlist. Omit to allow all of the user's domains.
+- `options.expires_at?: string | null` - Optional ISO 8601 expiry timestamp
+
+**Returns:** `{ success, message?, token, data: UserApiToken }`
+
+#### updateApiTokenScopes
+
+Replaces the permission scopes and/or domain allowlist of a token.
+
+```typescript
+async updateApiTokenScopes(id: number, options?: {
+  scopes?: string[] | null;
+  domains?: string[] | null;
+}): Promise<{
+  success: boolean;
+  message?: string;
+  data: UserApiToken;
+}>
+```
+
+**Parameters:**
+- `id: number` - Token ID
+- `options.scopes?: string[] | null` - `null` restores unrestricted access; `[]` denies everything
+- `options.domains?: string[] | null` - Omit to leave the allowlist unchanged; `null` restores all-domains access
+
+#### regenerateApiToken
+
+Issues a new secret for a token, keeping its name, scopes, domains and expiry.
+The raw secret is returned **once**, in `token`.
+
+```typescript
+async regenerateApiToken(id: number): Promise<UserTokenRegenerateResult<UserApiToken>>
+```
+
+**Parameters:**
+- `id: number` - Token ID
+
+#### revokeApiToken
+
+Revokes a token. The record is kept for auditing but the secret stops working
+immediately.
+
+```typescript
+async revokeApiToken(id: number): Promise<{
+  success: boolean;
+  message?: string;
+}>
+```
+
+**Parameters:**
+- `id: number` - Token ID
+
 ## Models
 
 ### Credential

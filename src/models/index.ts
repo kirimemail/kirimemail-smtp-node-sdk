@@ -6,6 +6,8 @@ export { Suppression } from './Suppression';
 export { EmailValidationResult } from './EmailValidationResult';
 export { Webhook } from './Webhook';
 export { Quota } from './Quota';
+export { DomainApiKey } from './DomainApiKey';
+export { UserApiToken } from './UserApiToken';
 
 export type { CredentialData } from './Credential';
 export type { DomainData } from './Domain';
@@ -15,3 +17,5 @@ export type { SuppressionData } from './Suppression';
 export type { EmailValidationResultData } from './EmailValidationResult';
 export type { WebhookData } from './Webhook';
 export type { QuotaData } from './Quota';
+export type { DomainApiKeyData } from './DomainApiKey';
+export type { UserApiTokenData } from './UserApiToken';

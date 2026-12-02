@@ -6,7 +6,7 @@ This document provides a comprehensive guide for implementing and maintaining th
 
 ## Current Implementation Status
 
-**Overall Progress**: 37/37 endpoints implemented (100%) ✅
+**Overall Progress**: 46/46 endpoints implemented (100%) ✅
 
 | API | Endpoints | Implemented | Status |
 |-----|-----------|-------------|--------|
@@ -17,9 +17,10 @@ This document provides a comprehensive guide for implementing and maintaining th
 | Suppressions API | 8 | 8 | ✅ 100% |
 | Email Validation API | 4 | 4 | ✅ 100% |
 | Webhooks API | 6 | 6 | ✅ 100% |
-| User/Quota API | 1 | 1 | ✅ 100% |
+| User/Quota API | 6 | 6 | ✅ 100% |
+| Domain API Keys API | 4 | 4 | ✅ 100% |
 
-**Models Implemented**: 8/8 (100%) ✅
+**Models Implemented**: 10/10 (100%) ✅
 **Type Definitions**: Complete (100%) ✅
 
 ## Package Information
@@ -203,13 +204,36 @@ const client = new SmtpClient('username', 'token');
 
 ### 8. User/Quota API
 
-**Base Path**: `/api/quota`
+**Base Path**: `/api/quota`, `/api/user/api-tokens`
 
 | Method | Endpoint | Description |
 |---------|----------|-------------|
 | GET | `/api/quota` | Get user quota information |
+| GET | `/api/user/api-tokens` | List user API tokens |
+| POST | `/api/user/api-tokens` | Create user API token |
+| PUT | `/api/user/api-tokens/{id}/scopes` | Update token scopes/domains |
+| POST | `/api/user/api-tokens/{id}/regenerate` | Regenerate token secret |
+| DELETE | `/api/user/api-tokens/{id}` | Revoke token |
 
 **Implementation**: ✅ Completed in `UserApi.ts`
+
+### 9. Domain API Keys API
+
+**Base Path**: `/api/domains/{domain}/api-key`
+
+| Method | Endpoint | Description |
+|---------|----------|-------------|
+| GET | `/api/domains/{domain}/api-key` | Get key status |
+| POST | `/api/domains/{domain}/api-key` | Generate key |
+| PUT | `/api/domains/{domain}/api-key/scopes` | Update key scopes |
+| DELETE | `/api/domains/{domain}/api-key` | Revoke key |
+
+**Implementation**: ✅ Completed in `ApiKeysApi.ts`
+
+**Note**: the secret is returned only by `POST /api/domains/{domain}/api-key`
+(and only by token create/regenerate for user tokens). Scopes are canonical
+strings such as `messages:write` and `logs:read`; `null` means unrestricted and
+an empty array denies every scoped endpoint.
 
 ## Technical Specifications
 
