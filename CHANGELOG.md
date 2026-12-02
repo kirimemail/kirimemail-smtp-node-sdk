@@ -5,6 +5,27 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [1.5.0] - 2026-12-02
+
+### Added
+- **ApiKeysApi**: New API class for domain API keys
+  - `getApiKey(domain)` - Read key status without ever exposing the secret
+  - `createApiKey(domain, options?)` - Generate a key, returning `api_key`/`api_secret` once
+  - `updateApiKeyScopes(domain, options?)` - Replace permission scopes
+  - `revokeApiKey(domain)` - Revoke the key
+- **UserApi**: User API tokens (in addition to `getQuota()`)
+  - `listApiTokens()`, `createApiToken(options)`, `updateApiTokenScopes(id, options)`, `regenerateApiToken(id)`, `revokeApiToken(id)`
+- **Models**: `DomainApiKey`, `UserApiToken`
+- **Types**: `CreateApiKeyOptions`, `UpdateApiKeyScopesOptions`, `ApiKeyCreateResult`, `ApiKeyScopesResult`, `CreateUserTokenOptions`, `UpdateUserTokenScopesOptions`, `UserTokenCreateResult`, `UserTokenRegenerateResult`
+- Permission scopes (`messages:write`, `logs:read`) with `available_scopes` discovery
+- Domain allowlists and expiry timestamps for user API tokens
+- Unit tests for `ApiKeysApi` and the `UserApi` token methods
+
+### Changed
+- `verifyMandatoryRecords()` responses now include optional `a` and `dmarc` records; MX validation is optional
+- DNS verification endpoints may return `503` when the DNS lookup temporarily fails
+- `createDomain()` may return `409 DomainConflict`
+
 ## [1.1.1] - 2026-03-29
 
 ### Added

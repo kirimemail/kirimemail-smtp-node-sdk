@@ -18,6 +18,8 @@ export {
   EmailValidationResult,
   Webhook,
   Quota,
+  DomainApiKey,
+  UserApiToken,
 } from './models';
 
 // SMTP Event Constants
@@ -44,10 +46,18 @@ export type {
   WebhookOptions,
   WebhookUpdateOptions,
   QuotaResult,
+  CreateApiKeyOptions,
+  UpdateApiKeyScopesOptions,
+  ApiKeyCreateResult,
+  ApiKeyScopesResult,
+  CreateUserTokenOptions,
+  UpdateUserTokenScopesOptions,
+  UserTokenCreateResult,
+  UserTokenRegenerateResult,
 } from './types';
 
 // API classes
-export { CredentialsApi, DomainsApi, LogsApi, MessagesApi, SuppressionsApi, EmailValidationApi, WebhooksApi, UserApi } from './api';
+export { CredentialsApi, DomainsApi, LogsApi, MessagesApi, SuppressionsApi, EmailValidationApi, WebhooksApi, UserApi, ApiKeysApi } from './api';
 
 // Re-export for convenience
 export type {
@@ -59,4 +69,6 @@ export type {
   EmailValidationResultData,
   WebhookData,
   QuotaData,
+  DomainApiKeyData,
+  UserApiTokenData,
 } from './models';

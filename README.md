@@ -197,6 +197,58 @@ Manage webhook configurations for event notifications:
 - `deleteWebhook(domain, webhookGuid)` - Delete webhook
 - `testWebhook(domain, webhookGuid)` - Test webhook URL
 
+#### UserApi
+
+User quota and API token management:
+
+- `getQuota()` - Get quota information
+- `listApiTokens()` - List the user's API tokens (secrets are never returned)
+- `createApiToken(options)` - Create a token; the raw secret is returned once in `token`
+- `updateApiTokenScopes(id, options)` - Replace scopes and/or the domain allowlist
+- `regenerateApiToken(id)` - Rotate the secret, keeping name, scopes, domains and expiry
+- `revokeApiToken(id)` - Revoke a token (kept for auditing)
+
+#### ApiKeysApi
+
+Manage the API key configured for a domain. The secret is returned only by
+`createApiKey`.
+
+- `getApiKey(domain)` - Get key status (`has_key`, `api_key_prefix`, `api_scopes`, `full_access`)
+- `createApiKey(domain, options?)` - Generate a key and return its secret once
+- `updateApiKeyScopes(domain, options?)` - Replace permission scopes
+- `revokeApiKey(domain)` - Revoke the key
+
+```typescript
+import { SmtpClient, ApiKeysApi, UserApi } from '@kirimemail/smtp-sdk';
+
+const client = new SmtpClient('username', 'token');
+
+// Generate a domain API key with scopes and authenticate with it
+const apiKeys = new ApiKeysApi(client);
+const generated = await apiKeys.createApiKey('example.com', {
+  scopes: ['messages:write', 'logs:read'],
+});
+
+const keyClient = new SmtpClient(generated.api_key, generated.api_secret);
+
+// Create a scoped user token limited to one domain
+const user = new UserApi(client);
+const token = await user.createApiToken({
+  name: 'CI deploy key',
+  scopes: ['logs:read'],
+  domains: ['example.com'],
+});
+console.log('Store this secret now:', token.token);
+
+// Rotate it later
+const rotated = await user.regenerateApiToken(token.data.id);
+```
+
+Scope semantics: omitting `scopes` grants unrestricted access, an empty array
+denies every scoped endpoint, and omitting `domains` leaves the allowlist
+unchanged. `available_scopes` on each model lists the scopes that may be
+assigned.
+
 ## Models
 
 ### Credential
@@ -261,6 +313,41 @@ Represents webhook configuration:
 - `isDeleted: boolean` - Whether webhook has been deleted
 - `createdAt: number` - Creation timestamp
 - `modifiedAt: number` - Last modified timestamp
+
+### DomainApiKey
+
+API key status for a domain. The secret is only returned when the key is
+generated.
+
+```typescript
+{
+  has_key: boolean;
+  api_key_prefix: string | null;
+  api_scopes: string[] | null;   // null = unrestricted (legacy full access)
+  full_access: boolean;
+  available_scopes: string[];
+}
+```
+
+### UserApiToken
+
+An additional API token of the authenticated user.
+
+```typescript
+{
+  id: number;
+  name: string;
+  token_prefix: string;
+  scopes: string[] | null;        // null = unrestricted
+  domains: string[] | null;       // null = all of the user's domains
+  full_domain_access: boolean;
+  full_access: boolean;
+  is_active: boolean;
+  expires_at: string | null;
+  last_used_at: string | null;
+  available_scopes: string[];
+}
+```
 
 ## Error Handling
 
