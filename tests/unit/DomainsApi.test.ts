@@ -428,4 +428,70 @@ describe('DomainsApi', () => {
       expect(requests[0].options.method).toBe('POST');
     });
   });
+
+  describe('getEd25519Status', () => {
+    it('should return the ed25519 DKIM status', async () => {
+      mockKyResponse('GET', 'api/domains/example.com/ed25519', {
+        status: 200,
+        ...createSuccessResponse({
+          configured: true,
+          selector: 'trx_ke-ed25519',
+          record: 'v=DKIM1; k=ed25519; p=abc',
+        }),
+      });
+
+      const result = await domainsApi.getEd25519Status('example.com');
+
+      expect(result.success).toBe(true);
+      expect(result.data.configured).toBe(true);
+      expect(result.data.selector).toBe('trx_ke-ed25519');
+      expect(result.data.record).toBe('v=DKIM1; k=ed25519; p=abc');
+
+      const requests = getMockRequests();
+      expect(requests).toHaveLength(1);
+      expect(requests[0].url).toBe('api/domains/example.com/ed25519');
+      expect(requests[0].options.method).toBe('GET');
+    });
+
+    it('should report an unconfigured domain as null selector and record', async () => {
+      mockKyResponse('GET', 'api/domains/example.com/ed25519', {
+        status: 200,
+        ...createSuccessResponse({
+          configured: false,
+          selector: null,
+          record: null,
+        }),
+      });
+
+      const result = await domainsApi.getEd25519Status('example.com');
+
+      expect(result.data.configured).toBe(false);
+      expect(result.data.selector).toBeNull();
+      expect(result.data.record).toBeNull();
+    });
+  });
+
+  describe('generateEd25519Keys', () => {
+    it('should return the selector and TXT record to publish', async () => {
+      mockKyResponse('POST', 'api/domains/example.com/ed25519', {
+        status: 201,
+        ...createSuccessResponse(
+          { selector: 'trx_ke-ed25519', record: 'v=DKIM1; k=ed25519; p=abc' },
+          { message: 'ed25519 DKIM key ready.' }
+        ),
+      });
+
+      const result = await domainsApi.generateEd25519Keys('example.com');
+
+      expect(result.success).toBe(true);
+      expect(result.message).toBe('ed25519 DKIM key ready.');
+      expect(result.data.selector).toBe('trx_ke-ed25519');
+      expect(result.data.record).toBe('v=DKIM1; k=ed25519; p=abc');
+
+      const requests = getMockRequests();
+      expect(requests).toHaveLength(1);
+      expect(requests[0].url).toBe('api/domains/example.com/ed25519');
+      expect(requests[0].options.method).toBe('POST');
+    });
+  });
 });

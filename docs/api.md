@@ -424,6 +424,44 @@ async verifyTrackingDomainRecords(domain: string): Promise<{
 **Parameters:**
 - `domain: string` - Domain name
 
+#### getEd25519Status
+
+Shows whether an ed25519 DKIM keypair exists for the domain and which DNS record to
+publish. The secret is never returned.
+
+```typescript
+async getEd25519Status(domain: string): Promise<{
+  success: boolean;
+  data: {
+    configured: boolean;
+    selector: string | null;
+    record: string | null;
+  };
+}>
+```
+
+**Parameters:**
+- `domain: string` - Domain name
+
+#### generateEd25519Keys
+
+Generates (or returns the existing) ed25519 DKIM keypair for the domain. Publish the
+returned TXT record, then run verification.
+
+```typescript
+async generateEd25519Keys(domain: string): Promise<{
+  success: boolean;
+  message?: string;
+  data: {
+    selector: string;
+    record: string;
+  };
+}>
+```
+
+**Parameters:**
+- `domain: string` - Domain name
+
 ## MessagesApi
 
 API class for sending emails and managing messages.
