@@ -134,6 +134,8 @@ Manage domains and DNS settings:
 - `verifyAuthDomainRecords(domain)` - Verify auth domain records
 - `setupTrackingDomain(domain, options)` - Setup tracking domain
 - `verifyTrackingDomainRecords(domain)` - Verify tracking domain records
+- `getEd25519Status(domain)` - Get ed25519 DKIM status
+- `generateEd25519Keys(domain)` - Generate ed25519 DKIM keys
 
 #### MessagesApi
 

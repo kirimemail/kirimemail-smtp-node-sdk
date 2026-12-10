@@ -258,6 +258,54 @@ export class DomainsApi {
   }
 
   /**
+   * Get ed25519 DKIM status for a domain
+   *
+   * @param domain Domain name
+   * @returns Promise resolving to ed25519 DKIM status
+   * @throws ApiException
+   */
+  public async getEd25519Status(domain: string): Promise<{
+    success: boolean;
+    data: {
+      configured: boolean;
+      selector: string | null;
+      record: string | null;
+    };
+  }> {
+    try {
+      const response = await this.client.get(`api/domains/${domain}/ed25519`);
+      return response;
+    } catch (error) {
+      throw this.handleError(error, 'Failed to get ed25519 DKIM status');
+    }
+  }
+
+  /**
+   * Generate (or return the existing) ed25519 DKIM keypair for a domain
+   *
+   * Publish the returned TXT record, then run verification.
+   *
+   * @param domain Domain name
+   * @returns Promise resolving to the ed25519 DKIM selector and TXT record
+   * @throws ApiException
+   */
+  public async generateEd25519Keys(domain: string): Promise<{
+    success: boolean;
+    message?: string;
+    data: {
+      selector: string;
+      record: string;
+    };
+  }> {
+    try {
+      const response = await this.client.post(`api/domains/${domain}/ed25519`);
+      return response;
+    } catch (error) {
+      throw this.handleError(error, 'Failed to generate ed25519 DKIM keys');
+    }
+  }
+
+  /**
    * Delete authentication domain for a domain
    *
    * @param domain Domain name
