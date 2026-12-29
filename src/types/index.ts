@@ -192,6 +192,20 @@ export interface QuotaResult {
   current_quota: number;
   max_quota: number;
   usage_percentage: number;
+  billing_mode?: string;
+  configured?: boolean;
+  hourly?: {
+    limit: number;
+    used: number;
+    remaining: number | null;
+    reset_at: string;
+  };
+  daily?: {
+    limit: number;
+    used: number;
+    remaining: number | null;
+    reset_at: string;
+  };
 }
 
 /**

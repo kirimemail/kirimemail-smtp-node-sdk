@@ -61,6 +61,7 @@ export class DomainsApi {
     message?: string;
     data: {
       domain: string;
+      verification_code?: string;
     };
   }> {
     try {
@@ -171,6 +172,7 @@ export class DomainsApi {
       records: {
         dkim: boolean;
         spf: boolean;
+        ownership?: boolean;
         mx: boolean;
       };
     };
@@ -302,6 +304,62 @@ export class DomainsApi {
       return response;
     } catch (error) {
       throw this.handleError(error, 'Failed to generate ed25519 DKIM keys');
+    }
+  }
+
+  /**
+   * Rotate the primary RSA DKIM keypair for a domain
+   *
+   * Signing switches to the new key immediately; verify DNS again afterwards.
+   *
+   * @param domain Domain name
+   * @param options Optional key length
+   * @returns Promise resolving to the new selector and DKIM TXT record
+   * @throws ApiException
+   */
+  public async regenerateDkimKey(
+    domain: string,
+    options: { dkim_key_length?: 1024 | 2048 } = {}
+  ): Promise<{
+    success: boolean;
+    message?: string;
+    data: {
+      domain: string;
+      selector: string;
+      dns_record: string;
+      key_length: number;
+    };
+  }> {
+    try {
+      const response = await this.client.post(`api/domains/${domain}/rsa/generate`, options);
+      return response;
+    } catch (error) {
+      throw this.handleError(error, 'Failed to regenerate DKIM key');
+    }
+  }
+
+  /**
+   * Rotate the domain ownership verification code
+   *
+   * Publish the new code at `_kirimemail.<domain>` and verify again.
+   *
+   * @param domain Domain name
+   * @returns Promise resolving to the new verification code
+   * @throws ApiException
+   */
+  public async regenerateVerificationCode(domain: string): Promise<{
+    success: boolean;
+    message?: string;
+    data: {
+      domain: string;
+      verification_code: string;
+    };
+  }> {
+    try {
+      const response = await this.client.post(`api/domains/${domain}/verification-code/generate`);
+      return response;
+    } catch (error) {
+      throw this.handleError(error, 'Failed to regenerate verification code');
     }
   }
 

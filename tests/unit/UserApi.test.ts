@@ -243,4 +243,31 @@ describe('UserApi API tokens', () => {
       expect(requests[0].options.method).toBe('DELETE');
     });
   });
+
+  describe('getQuota', () => {
+    it('should expose allowance billing fields when present', async () => {
+      mockKyResponse('GET', 'api/quota', {
+        status: 200,
+        json: {
+          success: true,
+          data: {
+            current_quota: 850,
+            max_quota: 1000,
+            usage_percentage: 15,
+            billing_mode: 'allowance',
+            configured: true,
+            hourly: { limit: 100, used: 10, remaining: null, reset_at: '2026-01-01T00:00:00Z' },
+            daily: { limit: 1000, used: 100, remaining: 900, reset_at: '2026-01-02T00:00:00Z' },
+          },
+        },
+      });
+
+      const result = await userApi.getQuota();
+
+      expect(result.data.billing_mode).toBe('allowance');
+      expect(result.data.configured).toBe(true);
+      expect(result.data.hourly?.remaining).toBeNull();
+      expect(result.data.daily?.remaining).toBe(900);
+    });
+  });
 });

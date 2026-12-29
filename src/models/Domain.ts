@@ -8,6 +8,11 @@ export interface DomainData {
   is_verified?: boolean;
   dkim_public_key?: string;
   dkim_selector?: string;
+  dns_selector?: string;
+  dns_record?: string;
+  verification_code?: string;
+  dns_selector_ed25519?: string | null;
+  dns_record_ed25519?: string | null;
   verification_token?: string;
   spf_record?: string;
   mx_records?: string[];
@@ -33,6 +38,11 @@ export class Domain {
   public readonly isVerified?: boolean;
   public readonly dkimPublicKey?: string;
   public readonly dkimSelector?: string;
+  public readonly dnsSelector?: string;
+  public readonly dnsRecord?: string;
+  public readonly verificationCode?: string;
+  public readonly dnsSelectorEd25519?: string | null;
+  public readonly dnsRecordEd25519?: string | null;
   public readonly verificationToken?: string;
   public readonly spfRecord?: string;
   public readonly mxRecords?: string[];
@@ -57,6 +67,11 @@ export class Domain {
     this.isVerified = data.is_verified;
     this.dkimPublicKey = data.dkim_public_key;
     this.dkimSelector = data.dkim_selector;
+    this.dnsSelector = data.dns_selector;
+    this.dnsRecord = data.dns_record;
+    this.verificationCode = data.verification_code;
+    this.dnsSelectorEd25519 = data.dns_selector_ed25519;
+    this.dnsRecordEd25519 = data.dns_record_ed25519;
     this.verificationToken = data.verification_token;
     this.spfRecord = data.spf_record;
     this.mxRecords = data.mx_records || [];
@@ -205,6 +220,11 @@ export class Domain {
       is_verified: this.isVerified,
       dkim_public_key: this.dkimPublicKey,
       dkim_selector: this.dkimSelector,
+      dns_selector: this.dnsSelector,
+      dns_record: this.dnsRecord,
+      verification_code: this.verificationCode,
+      dns_selector_ed25519: this.dnsSelectorEd25519,
+      dns_record_ed25519: this.dnsRecordEd25519,
       verification_token: this.verificationToken,
       spf_record: this.spfRecord,
       mx_records: this.mxRecords,

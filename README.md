@@ -136,6 +136,8 @@ Manage domains and DNS settings:
 - `verifyTrackingDomainRecords(domain)` - Verify tracking domain records
 - `getEd25519Status(domain)` - Get ed25519 DKIM status
 - `generateEd25519Keys(domain)` - Generate ed25519 DKIM keys
+- `regenerateDkimKey(domain, options?)` - Rotate the primary RSA DKIM key (optional `dkim_key_length`)
+- `regenerateVerificationCode(domain)` - Rotate the domain ownership verification code
 
 #### MessagesApi
 
