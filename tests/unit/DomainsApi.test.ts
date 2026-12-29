@@ -494,4 +494,55 @@ describe('DomainsApi', () => {
       expect(requests[0].options.method).toBe('POST');
     });
   });
+
+  describe('regenerateDkimKey', () => {
+    it('should rotate the RSA DKIM key under the domain path', async () => {
+      mockKyResponse('POST', 'api/domains/example.com/rsa/generate', {
+        status: 200,
+        ...createSuccessResponse(
+          {
+            domain: 'example.com',
+            selector: 'trx_ke',
+            dns_record: 'v=DKIM1; k=rsa; p=abc',
+            key_length: 2048,
+          },
+          { message: 'DKIM key regenerated.' }
+        ),
+      });
+
+      const result = await domainsApi.regenerateDkimKey('example.com', { dkim_key_length: 2048 });
+
+      expect(result.success).toBe(true);
+      expect(result.data.selector).toBe('trx_ke');
+      expect(result.data.key_length).toBe(2048);
+
+      const requests = getMockRequests();
+      expect(requests).toHaveLength(1);
+      expect(requests[0].url).toBe('api/domains/example.com/rsa/generate');
+      expect(requests[0].options.method).toBe('POST');
+      expect(requests[0].options.body).toContain('"dkim_key_length":2048');
+    });
+  });
+
+  describe('regenerateVerificationCode', () => {
+    it('should rotate the ownership token under the domain path', async () => {
+      mockKyResponse('POST', 'api/domains/example.com/verification-code/generate', {
+        status: 200,
+        ...createSuccessResponse(
+          { domain: 'example.com', verification_code: 'ke-new' },
+          { message: 'Verification code regenerated.' }
+        ),
+      });
+
+      const result = await domainsApi.regenerateVerificationCode('example.com');
+
+      expect(result.success).toBe(true);
+      expect(result.data.verification_code).toBe('ke-new');
+
+      const requests = getMockRequests();
+      expect(requests).toHaveLength(1);
+      expect(requests[0].url).toBe('api/domains/example.com/verification-code/generate');
+      expect(requests[0].options.method).toBe('POST');
+    });
+  });
 });
